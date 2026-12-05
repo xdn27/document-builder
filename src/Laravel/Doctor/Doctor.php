@@ -5,6 +5,7 @@ namespace Maqiis\DocumentBuilder\Laravel\Doctor;
 use Illuminate\Contracts\Foundation\Application;
 use Maqiis\DocumentBuilder\Font\FontRegistry;
 use Maqiis\DocumentBuilder\Laravel\DocumentRenderer;
+use Maqiis\DocumentBuilder\Pdf\PdfEngine;
 use Maqiis\DocumentBuilder\Schema\Template;
 use Maqiis\DocumentBuilder\Variable\BuiltinVariables;
 use Maqiis\DocumentBuilder\Variable\VariableRegistry;
@@ -78,7 +79,24 @@ final class Doctor
             return DoctorCheck::ok('engine', "gotenberg di {$base}");
         }
 
-        return DoctorCheck::fail('engine', "Engine PDF \"{$name}\" tidak dikenal (pilihan: mpdf, gotenberg).");
+        if ($name === 'fagus') {
+            if (! class_exists(\Fagus\Fagus::class)) {
+                return DoctorCheck::fail('engine', 'Engine fagus dipilih tapi paketnya belum terpasang: composer require nforst/fagus');
+            }
+
+            // Satu render sungguhan: binary, sandbox, dan font hanya terbukti saat pekerjanya jalan.
+            try {
+                $pdf = $this->app->make(PdfEngine::class)->render($this->app->make(DocumentRenderer::class)->render(Template::blank()));
+            } catch (Throwable $e) {
+                return DoctorCheck::fail('engine', 'Fagus gagal merender: '.$e->getMessage());
+            }
+
+            return str_starts_with($pdf, '%PDF-')
+                ? DoctorCheck::ok('engine', 'fagus, render uji berhasil')
+                : DoctorCheck::fail('engine', 'Fagus tidak menghasilkan PDF.');
+        }
+
+        return DoctorCheck::fail('engine', "Engine PDF \"{$name}\" tidak dikenal (pilihan: mpdf, gotenberg, fagus).");
     }
 
     /** 0 berarti tidak terjangkau. Timeout pendek: doctor tidak boleh menggantung. */

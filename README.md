@@ -282,6 +282,43 @@ docker run -d -p 3000:3000 gotenberg/gotenberg:8
 DOCUMENT_BUILDER_TEST_GOTENBERG_URL=http://localhost:3000 ./vendor/bin/phpunit --filter Gotenberg
 ```
 
+## Engine PDF: Fagus (tanpa browser)
+
+`Maqiis\DocumentBuilder\Pdf\FagusEngine` merender lewat [Fagus](https://github.com/nforst/fagus):
+mesin tata letak bergaya Chrome yang berjalan sebagai proses pekerja lokal — tanpa browser, tanpa
+layanan HTTP terpisah, tanpa akses jaringan. Pasang paketnya, lalu pilih engine-nya:
+
+```bash
+composer require nforst/fagus        # PHP 8.3+, Laravel 13; izinkan plugin Composer-nya
+DOCUMENT_BUILDER_PDF_ENGINE=fagus
+```
+
+Fagus tidak menjalankan skrip, jadi paginator builder tidak ikut. Engine ini menyusun ulang dokumen
+dengan CSS cetak yang dipahami Fagus, dengan geometri yang sama dengan kotak halaman paginator:
+
+- `@page` memberi ukuran kertas dan margin; kop dan kaki menambah margin atas/bawah setinggi zonanya
+  dan tampil sebagai elemen berjalan (`position: running()`) tepat di atas dan di bawah badan.
+  `@page :first` menangani zona `first-only` dan `except-first`. Zona bertinggi tetap tetap memakan
+  tempatnya di halaman tempat isinya tidak tampil, sama dengan paginator.
+- `{{ page }}` dan `{{ pages }}` menjadi `counter(page)` dan `counter(pages)`.
+- Zona `auto` dan ukuran watermark diukur lebih dulu dalam satu render probe (`reportLayout()`),
+  seperti paginator mengukurnya lewat DOM. QR berposisi tetap di badan butuh satu render tambahan
+  untuk mengetahui halaman tempat bloknya jatuh.
+- Font diambil dari `resources/fonts/` paket ini (Liberation, Almarai), bukan font sistem, jadi hasilnya
+  sama di setiap mesin. Almarai — yang ditolak `MpdfEngine` — didukung.
+- Gambar data URI dibaca langsung. URL lain hanya dimuat bila `ImageResolver` memetakannya ke berkas
+  lokal (disk unggah builder); selebihnya tidak dimuat sama sekali.
+
+Diverifikasi terhadap cetak Chrome atas seluruh fixture `tests/fixtures/` plus dokumen uji berisi kop
+`except-first` bertinggi tetap, kaki `first-only`, watermark, teks Arab, dan QR berposisi tetap di
+kop maupun badan: jumlah halaman dan isi tiap halaman sama, selisih posisi tidak lebih dari pembulatan
+garis satu piksel. Render satu halaman ±15 ms, tiga halaman ±25 ms.
+
+Opsi di `document-builder.engines.fagus`: `binary` (`DOCUMENT_BUILDER_FAGUS_BINARY`; kosong = `FAGUS_BINARY`
+lalu binary yang dipasang plugin Composer), `timeout` (detik, bawaan 60), dan `sandbox` (bawaan `true`;
+`false` hanya untuk server yang tidak mengizinkan sandbox Linux). `php artisan document-builder:doctor`
+menjalankan satu render uji untuk membuktikan binary, sandbox, dan font bekerja.
+
 ## Unggah gambar (`ImageUploadStorage`)
 
 `DocumentBuilderServiceProvider` mengikat `Maqiis\DocumentBuilder\Laravel\ImageUploadStorage` —

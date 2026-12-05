@@ -28,6 +28,21 @@ return [
             'base_url' => env('GOTENBERG_URL', 'http://gotenberg:3000'),
             'timeout' => (int) env('GOTENBERG_TIMEOUT', 30),
         ],
+
+        /*
+        | Merender lewat Fagus (composer require nforst/fagus, PHP 8.3+): mesin
+        | tata letak bergaya Chrome yang berjalan sebagai proses lokal — tanpa
+        | browser, tanpa layanan terpisah, tanpa akses jaringan. Hasilnya
+        | mengikuti cetak browser (kanvas builder), termasuk font Almarai yang
+        | ditolak mpdf. binary kosong = FAGUS_BINARY, lalu binary yang dipasang
+        | plugin Composer paket itu. sandbox false hanya untuk server yang tidak
+        | mengizinkan sandbox Linux (lihat dokumentasi deployment Fagus).
+        */
+        'fagus' => [
+            'binary' => env('DOCUMENT_BUILDER_FAGUS_BINARY'),
+            'timeout' => (float) env('DOCUMENT_BUILDER_FAGUS_TIMEOUT', 60),
+            'sandbox' => (bool) env('DOCUMENT_BUILDER_FAGUS_SANDBOX', true),
+        ],
     ],
 
     'variables' => [

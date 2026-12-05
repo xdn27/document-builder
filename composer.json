@@ -21,10 +21,12 @@
         "laravel/framework": "^10.0|^11.0|^12.0|^13.0",
         "livewire/livewire": "^4.0",
         "mpdf/mpdf": "^8.3",
+        "nforst/fagus": "^1.4",
         "phpunit/phpunit": "^10.0|^11.0|^12.0"
     },
     "suggest": {
         "mpdf/mpdf": "Diperlukan oleh MpdfEngine untuk menghasilkan PDF",
+        "nforst/fagus": "Diperlukan oleh FagusEngine: PDF bergaya cetak Chrome tanpa browser (PHP 8.3+, Laravel 13)",
         "livewire/livewire": "Diperlukan oleh komponen penyusun Blade (document-builder::template-builder)"
     },
     "autoload": {
@@ -50,5 +52,10 @@
     "conflict": {
         "livewire/livewire": "<4.0"
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "config": {
+        "allow-plugins": {
+            "nforst/fagus": true
+        }
+    }
 }

@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Maqiis\DocumentBuilder\Contract\ContractPayload;
 use Maqiis\DocumentBuilder\Media\ImageResolver;
 use Maqiis\DocumentBuilder\Media\ImageSourcePolicy;
+use Maqiis\DocumentBuilder\Pdf\FagusEngine;
 use Maqiis\DocumentBuilder\Pdf\GotenbergEngine;
 use Maqiis\DocumentBuilder\Pdf\MpdfEngine;
 use Maqiis\DocumentBuilder\Pdf\PdfEngine;
@@ -83,6 +84,12 @@ class DocumentBuilderServiceProvider extends ServiceProvider
                 'gotenberg' => new GotenbergEngine(
                     $options['base_url'] ?? 'http://gotenberg:3000',
                     (int) ($options['timeout'] ?? 30),
+                ),
+                'fagus' => new FagusEngine(
+                    isset($options['binary']) && $options['binary'] !== '' ? (string) $options['binary'] : null,
+                    (float) ($options['timeout'] ?? 60),
+                    (bool) ($options['sandbox'] ?? true),
+                    $app->make(ImageResolver::class),
                 ),
                 default => throw new InvalidArgumentException("Engine PDF \"{$name}\" tidak dikenal."),
             };

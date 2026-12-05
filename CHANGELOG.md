@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/); versi mengikuti semver
 sebagaimana dijelaskan di README ("API publik & versi").
 
+## [2.2.0] — 2026-12-05
+
+### Ditambahkan
+- **Engine PDF `fagus`** (`FagusEngine`) lewat [nforst/fagus](https://github.com/nforst/fagus): PDF
+  bergaya cetak Chrome tanpa browser maupun layanan terpisah. Kop/kaki jadi elemen berjalan di
+  margin box, nomor halaman jadi counter CSS, zona `auto` dan watermark diukur dengan render probe,
+  dan QR berposisi tetap ditempatkan di halaman bloknya. Mendukung Almarai. Pilih dengan
+  `DOCUMENT_BUILDER_PDF_ENGINE=fagus` setelah `composer require nforst/fagus` (PHP 8.3+).
+- `document-builder:doctor` menjalankan satu render uji bila engine `fagus` dipilih.
+
 ## [2.1.0] — 2026-12-05
 
 ### Ditambahkan

@@ -32,6 +32,7 @@ class PublicApiTest extends TestCase
         'Maqiis\DocumentBuilder\Laravel\TransLabelTranslator',
         'Maqiis\DocumentBuilder\Media\ImageResolver',
         'Maqiis\DocumentBuilder\Media\ImageSourcePolicy',
+        'Maqiis\DocumentBuilder\Pdf\FagusEngine',
         'Maqiis\DocumentBuilder\Pdf\GotenbergEngine',
         'Maqiis\DocumentBuilder\Pdf\MpdfEngine',
         'Maqiis\DocumentBuilder\Pdf\PdfEngine',
