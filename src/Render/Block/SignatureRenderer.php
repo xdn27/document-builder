@@ -4,6 +4,7 @@ namespace Maqiis\DocumentBuilder\Render\Block;
 
 use Maqiis\DocumentBuilder\Render\RenderContext;
 use Maqiis\DocumentBuilder\Schema\Block;
+use Maqiis\DocumentBuilder\Schema\BlockPropSchema;
 use Maqiis\DocumentBuilder\Schema\BlockType;
 use Maqiis\DocumentBuilder\Support\Mm;
 
@@ -169,15 +170,36 @@ final class SignatureRenderer implements BlockRenderer
                     $this->signatureImage(
                         (string) ($column['signature'] ?? ''),
                         $baseHeightMm,
-                        (float) ($column['imageScalePercent'] ?? $column['signatureScale'] ?? $blockScale),
-                        (float) ($column['imageOffsetYMm'] ?? $column['signatureOffsetYMm'] ?? $blockOffsetY),
-                        (float) ($column['imageOffsetXMm'] ?? $column['signatureOffsetXMm'] ?? $blockOffsetX),
+                        $this->columnNumber($column, 'imageScalePercent', 'signatureScale', $blockScale),
+                        $this->columnNumber($column, 'imageOffsetYMm', 'signatureOffsetYMm', $blockOffsetY),
+                        $this->columnNumber($column, 'imageOffsetXMm', 'signatureOffsetXMm', $blockOffsetX),
                         $context,
                     ),
                 ),
             ],
             $columns,
         );
+    }
+
+    /**
+     * Nilai kolom menimpa nilai blok hanya bila berupa angka: kolom schema selalu membawa
+     * key-nya (kosong = ikut blok), dan (float) '' bernilai 0 yang akan menimpa skala
+     * serta geser blok tanpa sengaja. Dijepit ke rentang yang sama dengan prop blok,
+     * karena validator tidak menjepit isi baris.
+     *
+     * @param  array<string,mixed>  $column
+     */
+    private function columnNumber(array $column, string $key, string $alias, float $fallback): float
+    {
+        $value = $column[$key] ?? $column[$alias] ?? null;
+
+        if (! is_numeric($value)) {
+            return $fallback;
+        }
+
+        $range = BlockPropSchema::for(BlockType::Signature)[$key];
+
+        return max($range['min'], min($range['max'], (float) $value));
     }
 
     private function signatureImage(

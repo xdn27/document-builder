@@ -106,11 +106,17 @@
                                                     // lebar tetap) di bawah field teks bebas, yang selalu
                                                     // penuh lebar karena isinya bisa panjang.
                                                     $compactRowKeys = array_intersect(['widthPercent', 'level', 'align'], array_keys($definition['keys']));
+                                                    // Skala & geser gambar per kolom tanda tangan: kosong = ikut nilai blok.
+                                                    $imageRowKeys = array_intersect_key([
+                                                        'imageScalePercent' => ['Skala %', 1],
+                                                        'imageOffsetYMm' => ['Geser ↕ mm', 0.5],
+                                                        'imageOffsetXMm' => ['Geser ↔ mm', 0.5],
+                                                    ], $definition['keys']);
                                                 @endphp
                                                 @foreach ($block['props'][$key] ?? [] as $rowIndex => $row)
                                                     <div class="border rounded p-2 mb-2" wire:key="row-{{ $selectedId }}-{{ $key }}-{{ $rowIndex }}">
                                                         @foreach ($definition['keys'] as $rowKey => $default)
-                                                            @continue(in_array($rowKey, ['widthPercent', 'level', 'align', 'signature'], true))
+                                                            @continue(in_array($rowKey, ['widthPercent', 'level', 'align', 'signature'], true) || isset($imageRowKeys[$rowKey]))
                                                             <input type="text" class="form-control form-control-sm mb-2"
                                                                 placeholder="{{ $rowKey }}"
                                                                 wire:model="{{ $path }}.{{ $key }}.{{ $rowIndex }}.{{ $rowKey }}">
@@ -159,6 +165,21 @@
                                                             <input type="text" class="form-control form-control-sm mb-2"
                                                                 placeholder="atau tempel data URI / URL gambar"
                                                                 wire:model="{{ $path }}.{{ $key }}.{{ $rowIndex }}.signature">
+                                                        @endif
+
+                                                        @if ($imageRowKeys !== [])
+                                                            <div class="small text-muted mb-1">Gambar kolom ini (kosong = ikut blok)</div>
+                                                            <div class="d-flex gap-2 mb-2">
+                                                                @foreach ($imageRowKeys as $rowKey => [$rowLabel, $rowStep])
+                                                                    @php($range = \Maqiis\DocumentBuilder\Schema\BlockPropSchema::for(\Maqiis\DocumentBuilder\Schema\BlockType::Signature)[$rowKey])
+                                                                    <div style="width:6.5rem">
+                                                                        <input type="number" class="form-control form-control-sm"
+                                                                            step="{{ $rowStep }}" min="{{ $range['min'] }}" max="{{ $range['max'] }}"
+                                                                            placeholder="{{ $rowLabel }}" title="{{ $rowLabel }}" aria-label="{{ $rowLabel }}"
+                                                                            wire:model="{{ $path }}.{{ $key }}.{{ $rowIndex }}.{{ $rowKey }}">
+                                                                    </div>
+                                                                @endforeach
+                                                            </div>
                                                         @endif
 
                                                         <button type="button" class="btn btn-sm btn-text-danger p-0"

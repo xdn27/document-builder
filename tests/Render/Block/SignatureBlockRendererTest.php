@@ -229,6 +229,38 @@ class SignatureBlockRendererTest extends TestCase
         $this->assertStringContainsString('margin-left:2mm', $html);
     }
 
+    public function test_blank_column_values_follow_the_block_instead_of_resetting_it(): void
+    {
+        $html = (new SignatureRenderer)->render(new Block('s1', BlockType::Signature, [
+            'columns' => [[
+                'place' => '', 'date' => '', 'position' => 'Kepala', 'signature' => 'data:image/png;base64,iVBORw0KGgo=', 'name' => 'Ahmad', 'nip' => '',
+                'imageScalePercent' => '', 'imageOffsetYMm' => '', 'imageOffsetXMm' => '',
+            ]],
+            'spaceMm' => 25.0,
+            'imageScalePercent' => 120.0,
+            'imageOffsetXMm' => 3.0,
+        ]), RenderContext::sample());
+
+        $this->assertStringContainsString('height:30mm', $html);
+        $this->assertStringContainsString('margin-left:3mm', $html);
+    }
+
+    public function test_each_column_can_size_its_own_image_within_the_block_ranges(): void
+    {
+        $image = 'data:image/png;base64,iVBORw0KGgo=';
+        $html = (new SignatureRenderer)->render(new Block('s1', BlockType::Signature, [
+            'columns' => [
+                ['place' => '', 'date' => '', 'position' => 'A', 'signature' => $image, 'name' => 'Satu', 'nip' => '', 'imageScalePercent' => '160'],
+                ['place' => '', 'date' => '', 'position' => 'B', 'signature' => $image, 'name' => 'Dua', 'nip' => '', 'imageScalePercent' => '', 'imageOffsetXMm' => 9999],
+            ],
+            'spaceMm' => 25.0,
+        ]), RenderContext::sample());
+
+        $this->assertStringContainsString('height:40mm', $html);
+        // Kolom kedua ikut skala blok (100%) dan gesernya dijepit ke batas prop blok.
+        $this->assertStringContainsString('margin-left:100mm', $html);
+    }
+
     public function test_signature_image_supports_aliases(): void
     {
         $renderer = new SignatureRenderer;

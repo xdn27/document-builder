@@ -68,8 +68,12 @@ final class BlockPropSchema
                 'spaceAfterMm' => ['type' => 'float', 'default' => 3.0, 'min' => 0.0, 'max' => 50.0],
             ],
             BlockType::Signature => [
+                // Skala & geser gambar per kolom: kosong berarti ikut nilai blok di bawah,
+                // supaya kolom template lama tetap tampil persis sama. Diisi hanya saat
+                // gambar satu kolom perlu ukuran atau letak berbeda dari kolom lain.
                 'columns' => ['type' => 'rows', 'default' => [], 'keys' => [
                     'place' => '', 'date' => '', 'position' => '', 'signature' => '', 'name' => '', 'nip' => '',
+                    'imageScalePercent' => '', 'imageOffsetYMm' => '', 'imageOffsetXMm' => '',
                 ]],
                 'align' => ['type' => 'enum', 'default' => 'right', 'values' => ['left', 'center', 'right', 'space-between']],
                 // Kosong berarti ikut 'align' — persis perilaku lama, supaya template

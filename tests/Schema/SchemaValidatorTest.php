@@ -217,6 +217,26 @@ class SchemaValidatorTest extends TestCase
         $this->assertEqualsWithDelta(200.0, $template->body->blocks[0]->prop('heightMm'), 0.001);
     }
 
+    public function test_signature_columns_keep_their_own_image_scale_and_offsets(): void
+    {
+        $template = SchemaValidator::validate($this->validRaw([
+            'zones' => ['body' => ['blocks' => [[
+                'id' => 's1',
+                'type' => 'signature',
+                'props' => ['columns' => [
+                    ['name' => 'Lama'],
+                    ['name' => 'Baru', 'imageScalePercent' => 140, 'imageOffsetYMm' => -4.5, 'imageOffsetXMm' => 2],
+                ]],
+            ]]]],
+        ]));
+
+        [$old, $new] = $template->body->blocks[0]->prop('columns');
+
+        // Kolom template lama mendapat key kosong, yang berarti ikut nilai blok.
+        $this->assertSame(['', '', ''], [$old['imageScalePercent'], $old['imageOffsetYMm'], $old['imageOffsetXMm']]);
+        $this->assertSame([140, -4.5, 2], [$new['imageScalePercent'], $new['imageOffsetYMm'], $new['imageOffsetXMm']]);
+    }
+
     public function test_unknown_enum_value_falls_back_to_default(): void
     {
         $template = SchemaValidator::validate($this->validRaw([

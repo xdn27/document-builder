@@ -75,6 +75,11 @@ URL atau data URI. Nilainya disisipkan mentah (bukan HTML) lalu **tetap** diperi
 `ImageSourcePolicy`, jadi variabel tidak bisa dipakai melewati daftar izin. Variabel yang tidak
 dikenal, termasuk `{{ page }}`/`{{ pages }}`, menghasilkan penanda alih-alih URL rusak.
 
+Ukuran gambar tanda tangan mengikuti `spaceMm`, lalu diatur `imageScalePercent`, `imageOffsetYMm`,
+dan `imageOffsetXMm` — di tingkat blok, atau per kolom untuk kolom yang perlu berbeda (kosong =
+ikut blok). Gambar yang diperbesar atau digeser boleh menimpa jabatan dan nama tanpa menggeser
+baris lain.
+
 ### Variabel bawaan
 
 Tersedia di setiap aplikasi tanpa didaftarkan, dan tampil di panel variabel builder:

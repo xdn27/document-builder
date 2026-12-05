@@ -3,6 +3,15 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/); versi mengikuti semver
 sebagaimana dijelaskan di README ("API publik & versi").
 
+## [2.1.0] — 2026-12-05
+
+### Ditambahkan
+- **Skala dan geser gambar tanda tangan per kolom.** Kolom blok `signature` kini menyimpan
+  `imageScalePercent`, `imageOffsetYMm`, dan `imageOffsetXMm` sendiri, dengan isian ringkas di
+  inspektor. Kosong (bawaan) berarti ikut nilai blok, jadi template yang sudah ada tampil persis
+  sama. Nilai kolom dijepit ke rentang prop blok yang sama. Sebelumnya renderer sudah membaca
+  key ini per kolom, tetapi `SchemaValidator` membuangnya sehingga tidak pernah tersimpan.
+
 ## [2.0.0] — 2026-10-20
 
 ### Diubah
